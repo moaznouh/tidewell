@@ -1,0 +1,12 @@
+import { launch, URL } from './lib.mjs';
+const b = await launch();
+const pg = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = [];
+pg.on('console', (m) => { if (['error','warning'].includes(m.type())) errs.push(m.type()+': '+m.text()); });
+pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+await pg.goto(URL, { waitUntil: 'networkidle' });
+await pg.waitForTimeout(4000);
+await pg.screenshot({ path: '/tmp/tw-probe.png' });
+console.log(JSON.stringify(await pg.evaluate(() => ({ fps: window.__tidewell.fps.slice(-4), r: window.__tidewell.scene?.lastReport, gl: !!window.__tidewell.scene }))));
+console.log(errs.join('\n') || 'no console errors');
+await b.close();

@@ -36,6 +36,11 @@ export function initLanding(opts: { reduced: boolean; pick: (m: number) => void 
     (document.getElementById('email') as HTMLInputElement).value = '';
   });
 
+  // depth rail: the water level of the page
+  const rail = document.createElement('div'); rail.className = 'rail'; rail.setAttribute('aria-hidden', 'true'); rail.innerHTML = '<i></i>'; document.body.appendChild(rail);
+  const fill = rail.querySelector('i') as HTMLElement;
+  ScrollTrigger.create({ trigger: '.story', start: 'top 60%', end: 'bottom bottom', onToggle: (st) => rail.classList.toggle('on', st.isActive), onUpdate: (st) => (fill.style.transform = `scaleY(${st.progress.toFixed(3)})`) });
+
   // manifesto words
   const man = document.getElementById('manifesto')!;
   const words = man.textContent!.trim().split(/\s+/);

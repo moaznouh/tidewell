@@ -134,8 +134,9 @@ export class Scene {
     gl.uniform1i(u.uClouds, [0, 0, 2, 3][this.quality]);
     gl.uniform3fv(u.uTop, k.top); gl.uniform3fv(u.uMid, k.mid); gl.uniform3fv(u.uHor, k.hor);
     gl.uniform3fv(u.uSunCol, k.sun);
-    gl.uniform3fv(u.uSunDir, aspectUp(k.sunY, 0.28));
-    gl.uniform3fv(u.uMoonDir, aspectUp(k.moonY, -0.22));
+    const ar = this.canvas.width / this.canvas.height;
+    gl.uniform3fv(u.uSunDir, aspectUp(k.sunY, 0.24 * ar));
+    gl.uniform3fv(u.uMoonDir, aspectUp(k.moonY, -0.2 * ar));
     gl.uniform1f(u.uStars, k.stars);
     gl.uniform3fv(u.uDeep, k.deep); gl.uniform3fv(u.uShallow, k.shallow);
     gl.uniform1f(u.uWave, s.wave);

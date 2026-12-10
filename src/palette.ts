@@ -48,4 +48,4 @@ export const toCss = (c: V3, a = 1) =>
   `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a})`;
 
 /** Horizon height (fraction from bottom) for a progress value. */
-export const horizonAt = (p: number) => 0.40 + 0.30 * (p * 0.7 + ease(p) * 0.3);
+export const horizonAt = (p: number) => 0.44 + 0.26 * (p * 0.7 + ease(p) * 0.3);

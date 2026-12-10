@@ -48,7 +48,7 @@ let calm = 1;
 const MODE_NAMES: Record<number, string> = { 25: 'Shallows', 50: 'Open water', 90: 'Deep' };
 const modeName = (m: number) => MODE_NAMES[m] || 'Your tide';
 const total = () => durMin * 60;
-const idleHorizon = (m: number) => 0.36 + 0.1 * ((m - 10) / 110);
+const idleHorizon = (m: number) => 0.44 + 0.08 * ((m - 10) / 110);
 
 // ---------- clock ----------
 const clockEl = $('clock'), refEl = $('clockRef');
@@ -115,7 +115,7 @@ wl.addEventListener('pointermove', (e) => {
   if (!dragging) return;
   const r = stage.getBoundingClientRect();
   const h = 1 - ((e.clientY - r.top) - grab) / r.height;
-  setDuration(10 + ((clamp(h, 0.36, 0.46) - 0.36) / 0.1) * 110);
+  setDuration(10 + ((clamp(h, 0.44, 0.52) - 0.44) / 0.08) * 110);
 });
 const endDrag = () => { dragging = false; wl.classList.remove('drag'); };
 wl.addEventListener('pointerup', endDrag); wl.addEventListener('pointercancel', endDrag);
@@ -248,7 +248,7 @@ soundBtn.addEventListener('click', async () => {
 // ---------- history marks ----------
 const marksEl = $('marks');
 const markEl = (m: Mark, isNew = false) => {
-  const e = document.createElement('i'); e.className = 'm' + (m.done ? '' : ' skip') + (isNew ? ' new' : '');
+  const e = document.createElement('i'); e.className = 'm' + (m.done ? '' : ' early') + (isNew ? ' new' : '');
   e.style.height = `${10 + (clamp(m.min, 10, 120) / 120) * 28}px`;
   e.title = `${m.min} min, ${new Date(m.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}${m.done ? '' : ' (ended early)'}`;
   return e;
@@ -328,7 +328,7 @@ sync();
 document.fonts.ready.then(() => {
   lines('Let the tide<br />keep time.');
   if (reduced) return;
-  gsap.set('.begin, .modes, .hint, .marks, .cue, .bar, .clockwrap, .waterline', { autoAlpha: 0 });
+  gsap.set('.dock-idle .begin, .modes, .hint, .marks, .cue, .bar, .clockwrap, .waterline', { autoAlpha: 0 });
   gsap.from('#headline .ln > span', { yPercent: 110, duration: 1.4, stagger: 0.12, ease: 'power3.out', delay: 0.2 });
   gsap.from('#eyebrow', { autoAlpha: 0, y: 10, duration: 1, delay: 0.1 });
   gsap.to('.clockwrap', { autoAlpha: 1, duration: 1.6, delay: 0.6, ease: 'power2.out' });

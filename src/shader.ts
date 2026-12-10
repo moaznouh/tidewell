@@ -53,7 +53,7 @@ vec3 skyCol(vec3 rd, bool refl){
   // sun
   float sd = max(dot(rd, uSunDir), 0.0);
   float vis = smoothstep(-0.10, 0.06, uSunDir.y);
-  vec3 sunGlow = uSunCol * (pow(sd, 6.0)*0.22 + pow(sd, 44.0)*0.45 + smoothstep(0.9993, 0.9998, sd)*7.0) * vis;
+  vec3 sunGlow = uSunCol * (pow(sd, 6.0)*0.22 + pow(sd, 44.0)*0.45 + pow(sd, 400.0)*0.7 + smoothstep(0.99962, 0.99986, sd)*2.4) * vis;
   // warm low horizon band toward the sun
   float band = exp(-e*9.0) * pow(max(dot(normalize(vec3(rd.x,0.0,rd.z)), normalize(vec3(uSunDir.x,0.0,uSunDir.z))),0.0), 3.0);
   c += uSunCol * band * 0.38 * vis;
@@ -67,24 +67,33 @@ vec3 skyCol(vec3 rd, bool refl){
     cc = mix(cc, uHor*1.05, 0.25);
     c = mix(c, cc, cl*0.42);
   }
-  // moon
-  float md = dot(rd, uMoonDir);
+  // moon: a lit sphere with soft maria
   float mvis = smoothstep(-0.08, 0.05, uMoonDir.y);
-  float disc = smoothstep(0.99935, 0.99965, md);
-  float mn = 0.8 + 0.2*noise(rd.xz*vec2(120.0, 120.0)/(1.0+abs(rd.y)));
-  c += vec3(0.80, 0.86, 0.95) * disc * 1.6 * mn * mvis;
-  c += vec3(0.45, 0.56, 0.78) * (pow(max(md,0.0), 50.0)*0.20 + pow(max(md,0.0), 400.0)*0.35) * mvis;
+  float md = dot(rd, uMoonDir);
+  if(mvis > 0.0 && md > 0.97){
+    vec3 mr = normalize(cross(uMoonDir, vec3(0.0,1.0,0.0)));
+    vec3 mu = cross(mr, uMoonDir);
+    vec2 mp = vec2(dot(rd, mr), dot(rd, mu)) / 0.0165;
+    float ml = length(mp);
+    float disc = smoothstep(1.0, 0.9, ml);
+    float sph = sqrt(max(1.0 - ml*ml, 0.0));
+    float maria = fbm(mp*2.2 + 3.0, 3);
+    vec3 mc = mix(vec3(0.70,0.74,0.82), vec3(0.95,0.96,0.98), smoothstep(0.35,0.7,maria));
+    mc *= 0.62 + 0.5*sph;
+    c += mc * disc * 1.15 * mvis;
+  }
+  c += vec3(0.42, 0.54, 0.78) * (pow(max(md,0.0), 60.0)*0.16 + pow(max(md,0.0), 500.0)*0.28) * mvis;
   // stars
   if(uStars > 0.01 && rd.y > 0.02){
     vec2 sp = rd.xz / (rd.y + 0.35) * 46.0;
     vec2 cell = floor(sp);
     vec2 f = fract(sp) - 0.5;
     float h = hash12(cell);
-    if(h > 0.955){
+    if(h > 0.94){
       vec2 off = vec2(hash12(cell+3.1), hash12(cell+9.7)) - 0.5;
       float d = length(f - off*0.6);
       float tw = 0.6 + 0.4*sin(uTime*(1.2+h*2.0) + h*60.0);
-      float b = smoothstep(0.12, 0.0, d) * (0.4 + 0.6*hash12(cell+1.7)) * tw;
+      float b = smoothstep(0.17, 0.0, d) * (0.5 + 0.9*hash12(cell+1.7)) * tw;
       float fade = smoothstep(0.02, 0.18, rd.y);
       c += vec3(0.85,0.92,1.0) * b * uStars * fade * (refl ? 0.55 : 1.0);
     }
@@ -138,17 +147,22 @@ void main(){
 
     // finish wave: a long crest sweeping in from far to near, slightly diagonal
     float bump = 0.0;
+    float crestFoam = 0.0;
     if(uWave >= 0.0){
       float depth = -p.z;
       float c = depth + p.x*0.16;
       float zc = mix(95.0, -2.0, uWave);
-      float sig = 3.5 + max(zc,0.0)*0.16;
+      float sig = 3.0 + max(zc,0.0)*0.14;
       float q = (c - zc);
-      bump = exp(-q*q/(sig*sig));
-      float A = 1.35 * smoothstep(0.0, 0.12, uWave) * (1.0 - smoothstep(0.9, 1.0, uWave));
-      float dbump = -2.0*q/(sig*sig) * bump * A;
+      // steep front (nearer the viewer), long gentle back
+      float sg = q < 0.0 ? sig*0.55 : sig*1.6;
+      bump = exp(-q*q/(sg*sg));
+      float A = 1.5 * smoothstep(0.0, 0.12, uWave) * (1.0 - smoothstep(0.9, 1.0, uWave));
+      float dbump = -2.0*q/(sg*sg) * bump * A;
       h += bump * A;
       g += vec2(dbump*0.16, -dbump);
+      float crest = exp(-pow((q + sig*0.18)/(sig*0.28), 2.0));
+      crestFoam = crest * A * (0.45 + 0.55*noise(p.xz*vec2(1.6, 2.6) + t*0.6));
       bump *= A;
     }
 
@@ -183,8 +197,8 @@ void main(){
     col += vec3(0.62,0.74,0.95) * (pow(mp, 700.0)*4.0 + pow(mp, 90.0)*0.5) * mv * (0.4 + 0.6*uCalm);
 
     // foam on the finish wave and the biggest crests
-    float foam = smoothstep(0.30, 0.75, bump) + smoothstep(0.62, 0.95, h*uCalm*1.0) * 0.18 * exp(-dist*0.05);
-    col = mix(col, vec3(0.92,0.96,0.97)*(0.5+0.5*max(uSunDir.y+0.2,0.0)+0.2), clamp(foam,0.0,1.0)*0.55);
+    float foam = smoothstep(0.35, 0.95, crestFoam) + smoothstep(0.62, 0.95, h*uCalm*1.0) * 0.18 * exp(-dist*0.05);
+    col = mix(col, vec3(0.92,0.96,0.97)*(0.5+0.5*max(uSunDir.y+0.2,0.0)+0.2), clamp(foam,0.0,1.0)*0.7);
 
     // haze toward horizon
     float hz = 1.0 - exp(-dist*0.0105);
