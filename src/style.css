@@ -55,7 +55,7 @@ a { color: inherit; }
 
 /* ---------- Clock ---------- */
 .clockwrap { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--hy) + clamp(8px, 2.4vh, 28px)); display: flex; flex-direction: column; align-items: center; pointer-events: none; will-change: transform; }
-.clock { display: flex; align-items: baseline; justify-content: center; font-family: var(--display); font-weight: 300; font-size: clamp(4.4rem, min(17vw, 19vh), 14rem); line-height: 0.95; letter-spacing: 0; color: var(--text); text-shadow: 0 6px 60px rgba(2, 20, 36, 0.3); font-feature-settings: 'tnum' 1, 'lnum' 1; }
+.clock { display: flex; align-items: baseline; justify-content: center; font-family: var(--display); font-weight: 300; font-size: clamp(4.4rem, min(17vw, 19vh), 14rem); line-height: 0.95; letter-spacing: 0; color: var(--text); text-shadow: 0 1px 2px rgba(2, 12, 26, 0.35), 0 10px 60px rgba(2, 12, 26, 0.55), 0 0 90px rgba(2, 12, 26, 0.35); font-feature-settings: 'tnum' 1, 'lnum' 1; }
 .clock .d { display: inline-block; width: 0.6em; text-align: center; }
 .clock .c { display: inline-block; width: 0.26em; text-align: center; transform: translateY(-0.06em); opacity: 0.85; }
 .clock .c.off { opacity: 0.2; }
@@ -82,7 +82,7 @@ a { color: inherit; }
 .begin:hover { background: #ffc27c; box-shadow: 0 14px 50px -8px rgba(242, 178, 102, 0.75); }
 .begin:active { transform: scale(0.97); }
 .begin kbd { font: inherit; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; border: 1px solid rgba(42, 23, 6, 0.35); border-radius: 6px; padding: 1px 7px; }
-.hint { grid-column: 1 / -1; text-align: center; margin: 2px 0 0; font-size: 0.8125rem; color: rgba(243, 240, 230, 0.72); letter-spacing: 0.02em; }
+.hint { grid-column: 1 / -1; text-align: center; margin: 2px 0 0; font-size: 0.875rem; color: rgba(243, 240, 230, 0.72); letter-spacing: 0.02em; }
 .dock-run { display: flex; gap: 10px; }
 .ghost { height: 50px; padding: 0 26px; border-radius: 999px; border: 1px solid rgba(243, 240, 230, 0.34); background: rgba(4, 16, 26, 0.36); backdrop-filter: blur(8px); font-weight: 500; letter-spacing: 0.02em; transition: background 0.3s, border-color 0.3s, transform 0.3s var(--ease); }
 .ghost:hover { background: rgba(4, 16, 26, 0.6); border-color: rgba(243, 240, 230, 0.6); }
@@ -96,13 +96,13 @@ a { color: inherit; }
 .marks .m.early { background: transparent; border: 1px dashed rgba(243, 240, 230, 0.5); width: 4px; }
 .marks .m.ghostm { background: rgba(243, 240, 230, 0.2); opacity: 1; }
 .marks .m.new { background: var(--amber); }
-.marks .cap { align-self: center; margin-left: 10px; font-size: 0.75rem; letter-spacing: 0.04em; color: rgba(243, 240, 230, 0.6); white-space: nowrap; }
-.cue { position: absolute; z-index: 4; right: var(--pad); bottom: calc(22px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; color: rgba(243, 240, 230, 0.8); }
+.marks .cap { align-self: center; margin-left: 10px; font-size: 0.8125rem; letter-spacing: 0.04em; color: rgba(243, 240, 230, 0.75); white-space: nowrap; }
+.cue { position: absolute; z-index: 4; right: var(--pad); bottom: calc(22px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; color: rgba(243, 240, 230, 0.85); }
 .cue i { width: 1px; height: 30px; background: linear-gradient(var(--text), transparent); transform-origin: top; animation: cue 2.6s var(--ease) infinite; }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
 /* ---------- Finish card ---------- */
-.card { position: absolute; z-index: 8; left: 50%; top: 50%; width: min(440px, calc(100vw - 32px)); transform: translate(-50%, -50%); padding: 30px 30px 26px; border-radius: 22px; background: rgba(6, 16, 23, 0.86); border: 1px solid rgba(243, 240, 230, 0.16); box-shadow: 0 40px 120px -20px rgba(0, 0, 0, 0.7); backdrop-filter: blur(18px); }
+.card { position: absolute; z-index: 8; left: 0; right: 0; top: 0; bottom: 0; margin: auto; height: fit-content; width: min(440px, calc(100vw - 32px)); padding: 30px 30px 26px; border-radius: 22px; background: rgba(6, 16, 23, 0.86); border: 1px solid rgba(243, 240, 230, 0.16); box-shadow: 0 40px 120px -20px rgba(0, 0, 0, 0.7); backdrop-filter: blur(18px); }
 .card-eyebrow { margin: 0 0 6px; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); font-weight: 500; }
 .card h2 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(2.6rem, 8vw, 3.6rem); line-height: 1; letter-spacing: -0.03em; }
 .card-lede { margin: 10px 0 22px; color: var(--muted); font-size: 0.9375rem; text-wrap: pretty; }
@@ -125,7 +125,7 @@ a { color: inherit; }
 .rail { position: fixed; z-index: 30; right: 14px; top: 50%; height: 36vh; width: 2px; transform: translateY(-50%); background: rgba(243, 240, 230, 0.14); border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity 0.5s; }
 .rail.on { opacity: 1; }
 .rail i { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: var(--amber); transform-origin: bottom; transform: scaleY(0); border-radius: 2px; }
-.kicker { margin: 0 0 clamp(28px, 5vh, 56px); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); font-weight: 500; }
+.kicker { margin: 0 0 clamp(28px, 5vh, 56px); font-size: 0.8125rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); font-weight: 500; }
 .h2 { margin: 0 0 clamp(24px, 4vh, 40px); font-family: var(--display); font-weight: 300; font-size: clamp(2.4rem, 5.6vw, 5.6rem); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
 .body { margin: 0 0 18px; max-width: 46ch; font-size: clamp(1.0625rem, 1.25vw, 1.25rem); line-height: 1.6; color: rgba(243, 240, 230, 0.86); text-wrap: pretty; }
 .body.dim { color: var(--muted); }
@@ -148,7 +148,7 @@ a { color: inherit; }
 .row:last-child { border-bottom: 1px solid var(--line); }
 .row-n { font-family: var(--display); font-weight: 300; font-size: clamp(4rem, 11vw, 10rem); line-height: 0.85; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; transition: color 0.4s, transform 0.6s var(--ease); }
 .row-main h3 { margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 2.6vw, 2.6rem); letter-spacing: -0.02em; line-height: 1.05; }
-.row-main p { margin: 0; max-width: 44ch; color: var(--muted); text-wrap: pretty; }
+.row-main p { margin: 0; max-width: 44ch; font-size: 1.0625rem; color: var(--muted); text-wrap: pretty; }
 .gauge { width: 120px; height: 60px; overflow: visible; }
 .g-fill { fill: rgba(242, 178, 102, 0.16); transition: fill 0.4s; }
 .g-line { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; opacity: 0.8; }
@@ -187,7 +187,7 @@ a { color: inherit; }
 .wait input:focus-visible { outline-offset: 2px; border-color: var(--amber); }
 .wait-note { flex-basis: 100%; margin: 10px 0 0; font-size: 0.8125rem; color: var(--muted); }
 
-.foot { position: relative; background: transparent; padding: 40px var(--pad) 0; overflow: hidden; border-top: 1px solid var(--line); margin: 0 var(--pad); padding-left: 0; padding-right: 0; }
+.foot { position: relative; background: linear-gradient(#0a2a35, #061017 60%); padding: 56px var(--pad) 0; overflow: hidden; }
 .foot-row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: baseline; }
 .foot-row p { margin: 0; max-width: 40ch; }
 .foot nav { display: flex; gap: 22px; }
@@ -217,7 +217,13 @@ a { color: inherit; }
   .modes { width: 100%; }
   .modes .mode { min-width: 0; flex: 1; padding: 0 10px; }
   .begin kbd { display: none; }
-  .card { padding: 24px 22px 20px; }
+  .card { padding: 22px 20px 18px; top: auto; bottom: max(16px, env(safe-area-inset-bottom)); }
+  .card-lede { margin-bottom: 14px; }
+  .card-stats { margin-bottom: 14px; padding: 12px 0; }
+  .card-marks { height: 30px; margin-bottom: 14px; }
+  .card h2 { font-size: 2.4rem; }
+  .strip-wrap { width: 100%; }
+  .sky-read { align-items: stretch; }
 }
 @media (max-height: 640px) and (min-width: 761px) { .hint { display: none; } .dock { bottom: 70px; } }
 
