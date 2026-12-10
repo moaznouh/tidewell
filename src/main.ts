@@ -185,13 +185,13 @@ function finish() {
     tl.to(state, { bloom: 0.6, duration: 1.2 }).to(state, { bloom: 0.25, duration: 2 }, '>');
   } else {
     state.wave = 0;
-    tl.to(state, { wave: 1, duration: 6.4, ease: 'sine.inOut' }, 0)
-      .to(state, { bloom: 1, duration: 2.6, ease: 'sine.inOut' }, 1.6)
-      .to(state, { bloom: 0.32, duration: 4, ease: 'sine.out' }, 4.4);
+    tl.to(state, { wave: 1, duration: 5.2, ease: 'sine.inOut' }, 0)
+      .to(state, { bloom: 1, duration: 2.2, ease: 'sine.inOut' }, 2.6)
+      .to(state, { bloom: 0.32, duration: 4, ease: 'sine.out' }, 5.0);
   }
   tl.add(() => {
     addMark(mark); renderMarks(true); showCard(mark);
-  }, reduced ? 1.4 : 5.0);
+  }, reduced ? 1.4 : 6.2);
 }
 
 function showCard(m: Mark) {

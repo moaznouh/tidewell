@@ -157,12 +157,12 @@ void main(){
       // steep front (nearer the viewer), long gentle back
       float sg = q < 0.0 ? sig*0.55 : sig*1.6;
       bump = exp(-q*q/(sg*sg));
-      float A = 1.5 * smoothstep(0.0, 0.12, uWave) * (1.0 - smoothstep(0.9, 1.0, uWave));
+      float A = 2.4 * smoothstep(0.0, 0.12, uWave) * (1.0 - smoothstep(0.9, 1.0, uWave));
       float dbump = -2.0*q/(sg*sg) * bump * A;
       h += bump * A;
-      g += vec2(dbump*0.16, -dbump);
-      float crest = exp(-pow((q + sig*0.18)/(sig*0.28), 2.0));
-      crestFoam = crest * A * (0.45 + 0.55*noise(p.xz*vec2(1.6, 2.6) + t*0.6));
+      g += vec2(dbump*0.16, -dbump) * (1.0 + dist*0.045) / (1.0 + dist*0.007);
+      float crest = exp(-pow((q + sig*0.12)/(sig*0.42), 2.0));
+      crestFoam = crest * A * smoothstep(0.25, 0.8, fbm(p.xz*vec2(1.3, 3.4) + vec2(t*0.5, 0.0), 3));
       bump *= A;
     }
 
@@ -197,8 +197,8 @@ void main(){
     col += vec3(0.62,0.74,0.95) * (pow(mp, 700.0)*4.0 + pow(mp, 90.0)*0.5) * mv * (0.4 + 0.6*uCalm);
 
     // foam on the finish wave and the biggest crests
-    float foam = smoothstep(0.35, 0.95, crestFoam) + smoothstep(0.62, 0.95, h*uCalm*1.0) * 0.18 * exp(-dist*0.05);
-    col = mix(col, vec3(0.92,0.96,0.97)*(0.5+0.5*max(uSunDir.y+0.2,0.0)+0.2), clamp(foam,0.0,1.0)*0.7);
+    float foam = smoothstep(0.5, 1.4, crestFoam) + smoothstep(0.62, 0.95, h*uCalm*1.0) * 0.18 * exp(-dist*0.05);
+    col = mix(col, vec3(0.92,0.96,0.97)*(0.5+0.5*max(uSunDir.y+0.2,0.0)+0.2), clamp(foam,0.0,1.0)*0.62);
 
     // haze toward horizon
     float hz = 1.0 - exp(-dist*0.0105);
