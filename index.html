@@ -110,22 +110,19 @@
     <p class="kicker">03 / Three depths</p>
     <h2 class="h2 wide">Choose how far<br />you want to go.</h2>
     <ul class="rows">
-      <li class="row" data-min="25">
-        <span class="row-n">25</span>
+      <li class="row" data-min="25" data-p="0.1" data-h="0.34">
+        <div class="win"><canvas aria-hidden="true"></canvas><span class="row-n">25</span><span class="win-tag">Afternoon light</span></div>
         <div class="row-main"><h3>Shallows</h3><p>One short push. The water comes up to your ankles. Right for emails, errands and getting started on the thing you keep dodging.</p></div>
-        <svg class="gauge" viewBox="0 0 120 60" aria-hidden="true"><path class="g-fill" d="M0 44c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0V60H0z"/><path class="g-line" d="M0 44c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0"/></svg>
         <button class="row-go" data-min="25">Set sail</button>
       </li>
-      <li class="row" data-min="50">
-        <span class="row-n">50</span>
+      <li class="row" data-min="50" data-p="0.6" data-h="0.5">
+        <div class="win"><canvas aria-hidden="true"></canvas><span class="row-n">50</span><span class="win-tag">Golden hour</span></div>
         <div class="row-main"><h3>Open water</h3><p>Most of an hour. Golden light arrives right around the time you find your stride, and dusk about when you start to flag.</p></div>
-        <svg class="gauge" viewBox="0 0 120 60" aria-hidden="true"><path class="g-fill" d="M0 28c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0V60H0z"/><path class="g-line" d="M0 28c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0"/></svg>
         <button class="row-go" data-min="50">Set sail</button>
       </li>
-      <li class="row" data-min="90">
-        <span class="row-n">90</span>
+      <li class="row" data-min="90" data-p="0.98" data-h="0.64">
+        <div class="win"><canvas aria-hidden="true"></canvas><span class="row-n">90</span><span class="win-tag">Under the stars</span></div>
         <div class="row-main"><h3>Deep</h3><p>A long dive. You will see the stars. For writing, hard debugging, and anything that needs you to stay under.</p></div>
-        <svg class="gauge" viewBox="0 0 120 60" aria-hidden="true"><path class="g-fill" d="M0 12c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0V60H0z"/><path class="g-line" d="M0 12c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0"/></svg>
         <button class="row-go" data-min="90">Set sail</button>
       </li>
     </ul>
@@ -152,6 +149,8 @@
   </section>
 
   <section class="price">
+    <div class="finale" aria-hidden="true"><canvas id="finale"></canvas></div>
+    <div class="price-in">
     <p class="kicker">06 / Pricing</p>
     <p class="price-line">Free for the shallows.<br /><em>Four dollars a month</em> for open water and the deep.</p>
     <form class="wait" id="wait" novalidate>
@@ -160,6 +159,7 @@
       <button class="begin" type="submit"><span>Join the waitlist</span></button>
       <p class="wait-note" id="waitNote" role="status">A concept project. Nothing is for sale and nothing is sent.</p>
     </form>
+    </div>
   </section>
 </main>
 

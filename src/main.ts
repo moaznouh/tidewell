@@ -130,7 +130,7 @@ setTimeout(() => !reduced && phase === 'idle' && wl.classList.add('nudge'), 100)
 const dockIdle = $('dockIdle'), dockRun = $('dockRun'), pauseBtn = $('pause'), card = $('card'), live = $('live');
 const setDock = (run: boolean) => {
   const hide = run ? dockIdle : dockRun, show = run ? dockRun : dockIdle;
-  const go = () => { hide.hidden = true; show.hidden = false; if (!reduced) gsap.fromTo(show, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' }); };
+  const go = () => { hide.hidden = true; show.hidden = false; if (!reduced) gsap.fromTo(show, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' }); else gsap.set(show, { autoAlpha: 1, y: 0 }); };
   if (reduced || hide.hidden) { go(); return; }
   gsap.to(hide, { autoAlpha: 0, y: 10, duration: 0.3, ease: 'power2.in', onComplete: go });
 };
@@ -207,7 +207,7 @@ function showCard(m: Mark) {
   const h = Math.floor(st.allMin / 60), r = st.allMin % 60;
   $('cStat3').innerHTML = h ? `${h}<small>h</small> ${r}<small>m</small>` : `${r}<small>min</small>`;
   const cm = $('cardMarks'); cm.innerHTML = '';
-  all.slice(-24).forEach((x, i, a) => cm.appendChild(markEl(x, i === a.length - 1)));
+  all.slice(-18).forEach((x, i, a) => cm.appendChild(markEl(x, a[i - 1], i === a.length - 1)));
   card.hidden = false;
   if (!reduced) gsap.fromTo(card, { autoAlpha: 0, y: 24, scale: 0.98 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.1, ease: 'power3.out' });
   live.textContent = `High tide. ${m.min} minutes complete.`;
@@ -247,24 +247,32 @@ soundBtn.addEventListener('click', async () => {
 
 // ---------- history marks ----------
 const marksEl = $('marks');
-const markEl = (m: Mark, isNew = false) => {
-  const e = document.createElement('i'); e.className = 'm' + (m.done ? '' : ' early') + (isNew ? ' new' : '');
-  e.style.height = `${10 + (clamp(m.min, 10, 120) / 120) * 28}px`;
-  e.title = `${m.min} min, ${new Date(m.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}${m.done ? '' : ' (ended early)'}`;
+const level = (min: number) => (min <= 30 ? 1 : min <= 60 ? 2 : 3);
+const dayKey = (t: number) => new Date(t).toDateString();
+const markEl = (m: Mark, prev?: Mark, isNew = false) => {
+  const e = document.createElement('i');
+  e.className = `m l${level(m.min)}` + (m.done ? '' : ' early') + (isNew ? ' new' : '') + (prev && dayKey(prev.at) !== dayKey(m.at) ? ' day' : '');
+  const when = new Date(m.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  const tip = `${when} · ${m.min} min${m.done ? '' : ' · left early'}`;
+  e.dataset.tip = tip; e.setAttribute('aria-label', tip);
   return e;
 };
 function renderMarks(newest = false) {
   const all = loadMarks();
   marksEl.innerHTML = '';
   if (!all.length) {
-    [18, 28, 14, 34, 22, 12, 30, 20, 26, 16, 32, 24].forEach((h) => { const e = document.createElement('i'); e.className = 'm ghostm'; e.style.height = `${h}px`; marksEl.appendChild(e); });
+    const tk = document.createElement('span'); tk.className = 'ticks'; marksEl.appendChild(tk);
+    [1, 2, 1, 3, 2, 1, 2, 3, 1, 2].forEach((l) => { const e = document.createElement('i'); e.className = `m l${l} ghostm`; tk.appendChild(e); });
     const c = document.createElement('span'); c.className = 'cap'; c.textContent = 'Your tides will gather here'; marksEl.appendChild(c);
     return;
   }
-  all.slice(-40).forEach((m, i, a) => marksEl.appendChild(markEl(m, newest && i === a.length - 1)));
+  const shown = all.slice(-(innerWidth < 760 ? 18 : 30));
+  const tk = document.createElement('span'); tk.className = 'ticks'; marksEl.appendChild(tk);
+  shown.forEach((m, i, a) => tk.appendChild(markEl(m, a[i - 1], newest && i === a.length - 1)));
   const st = stats(all);
+  const days = new Set(all.filter((m) => m.done).map((m) => dayKey(m.at))).size;
   const c = document.createElement('span'); c.className = 'cap';
-  c.textContent = `${st.total} ${st.total === 1 ? 'tide' : 'tides'}${st.todayCount ? `, ${st.todayCount} today` : ''}`; marksEl.appendChild(c);
+  c.textContent = `${st.total} ${st.total === 1 ? 'tide' : 'tides'}${st.todayCount ? `, ${st.todayCount} today` : days > 1 ? `, ${days} days` : ''}`; marksEl.appendChild(c);
 }
 renderMarks();
 

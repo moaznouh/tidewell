@@ -34,7 +34,12 @@ mark('card');
 await pg.waitForTimeout(1600);
 await pg.click('#closeCard', { delay: 80 }).catch(() => {});
 await pg.waitForTimeout(900);
-mark('scroll'); for (let i = 0; i < 26; i++) { await pg.mouse.wheel(0, 70); await pg.waitForTimeout(70); }
+mark('scroll');
+const jump = async (sel, off = 20) => { await pg.evaluate(([q, o]) => scrollTo({ top: document.querySelector(q).getBoundingClientRect().top + scrollY - o, behavior: 'smooth' }), [sel, off]); };
+await jump('#idea', 0); await pg.waitForTimeout(2600);
+await jump('.rows', 60); await pg.waitForTimeout(3600);
+await pg.mouse.move(1180, 420, { steps: 10 }); await pg.waitForTimeout(1500);
+await jump('.price', 0); await pg.waitForTimeout(4200);
 mark('end'); await pg.waitForTimeout(300);
 await ctx.close(); await b.close();
 const f = fs.readdirSync('recording/raw').filter((x) => x.endsWith('.webm')).map((x) => `recording/raw/${x}`).sort((a, z) => fs.statSync(z).mtimeMs - fs.statSync(a).mtimeMs)[0];

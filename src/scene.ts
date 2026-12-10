@@ -1,4 +1,4 @@
-import { FRAG, VERT } from './shader';
+import { buildProgram, applyUniforms } from './gl';
 import { skyAt, type Sky } from './palette';
 
 export interface SceneState {
@@ -37,21 +37,8 @@ export class Scene {
     const isTouch = matchMedia('(pointer: coarse)').matches;
     this.dprMax = Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2);
     if (isTouch) this.quality = 2;
-    const vs = this.compile(gl.VERTEX_SHADER, VERT);
-    const fs = this.compile(gl.FRAGMENT_SHADER, FRAG);
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link');
-    this.prog = prog;
-    gl.useProgram(prog);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'aPos');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uTime', 'uHorizon', 'uCalm', 'uOct', 'uClouds', 'uTop', 'uMid', 'uHor', 'uSunCol', 'uSunDir', 'uMoonDir', 'uStars', 'uDeep', 'uShallow', 'uWave', 'uBloom', 'uExposure', 'uPointer']
-      .forEach((n) => (this.u[n] = gl.getUniformLocation(prog, n)));
+    const built = buildProgram(gl);
+    this.prog = built.prog; this.u = built.u;
     this.resize();
     addEventListener('resize', () => this.resize());
     addEventListener('pointermove', (e) => {
@@ -63,14 +50,6 @@ export class Scene {
       this.visible = en.isIntersecting;
       if (this.visible && !document.hidden) this.start(); else this.stop();
     }).observe(canvas);
-  }
-
-  private compile(type: number, src: string) {
-    const gl = this.gl;
-    const s = gl.createShader(type)!;
-    gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'compile');
-    return s;
   }
 
   resize() {
@@ -121,29 +100,11 @@ export class Scene {
   }
 
   draw() {
-    const gl = this.gl, u = this.u, s = this.state, k = s.sky;
-    const aspectUp = (y: number, az: number): [number, number, number] => {
-      const l = Math.hypot(az, y, -1);
-      return [az / l, y / l, -1 / l];
-    };
-    gl.uniform2f(u.uRes, this.canvas.width, this.canvas.height);
-    gl.uniform1f(u.uTime, this.clock);
-    gl.uniform1f(u.uHorizon, s.horizon);
-    gl.uniform1f(u.uCalm, s.calm);
-    gl.uniform1i(u.uOct, [0, 3, 5, 6][this.quality]);
-    gl.uniform1i(u.uClouds, [0, 0, 2, 3][this.quality]);
-    gl.uniform3fv(u.uTop, k.top); gl.uniform3fv(u.uMid, k.mid); gl.uniform3fv(u.uHor, k.hor);
-    gl.uniform3fv(u.uSunCol, k.sun);
-    const ar = this.canvas.width / this.canvas.height;
-    gl.uniform3fv(u.uSunDir, aspectUp(k.sunY, 0.24 * ar));
-    gl.uniform3fv(u.uMoonDir, aspectUp(k.moonY, -0.2 * ar));
-    gl.uniform1f(u.uStars, k.stars);
-    gl.uniform3fv(u.uDeep, k.deep); gl.uniform3fv(u.uShallow, k.shallow);
-    gl.uniform1f(u.uWave, s.wave);
-    gl.uniform1f(u.uBloom, s.bloom);
-    gl.uniform1f(u.uExposure, k.exposure);
-    gl.uniform2f(u.uPointer, this.pointer.x, this.pointer.y);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const s = this.state;
+    applyUniforms(this.gl, this.u, {
+      w: this.canvas.width, h: this.canvas.height, time: this.clock, horizon: s.horizon, calm: s.calm,
+      oct: this.quality, clouds: this.quality, sky: s.sky, wave: s.wave, bloom: s.bloom, px: this.pointer.x, py: this.pointer.y,
+    });
   }
 }
 
