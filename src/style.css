@@ -198,6 +198,7 @@ a { color: inherit; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 760px) {
+  .clock { font-weight: 400; }
   .chip span:not(.chip-dot):not(#soundLabel) { display: inline; }
   #soundLabel { display: none; }
   .chip { padding: 0 12px; }
