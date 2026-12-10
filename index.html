@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Tidewell: a focus timer where your session is a rising tide</title>
+<meta name="description" content="Tidewell is a focus timer you can feel. The sea rises, the light turns from noon to night, and you know how long you have been here without reading a number." />
+<meta name="theme-color" content="#061017" />
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=gambetta@300,400,500,300i,400i&f[]=general-sans@400,500,600&display=swap" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23061017'/%3E%3Cpath d='M4 19c4-5 8-5 12 0s8 5 12 0' fill='none' stroke='%23f2b266' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+<a class="skip" href="#app">Skip to the timer</a>
+
+<section id="app" class="stage" aria-label="Timer">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="scrim scrim-top" aria-hidden="true"></div>
+  <div class="scrim scrim-bottom" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a class="mark" href="#app" aria-label="Tidewell">
+      <svg viewBox="0 0 28 14" width="28" height="14" aria-hidden="true"><path d="M1 9c4-6 8-6 13 0s8 6 13 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Tidewell</span>
+    </a>
+    <div class="bar-actions">
+      <button class="chip" id="demo" aria-pressed="false" title="Run a full session in about 20 seconds">
+        <span class="chip-dot"></span><span>Demo speed</span>
+      </button>
+      <button class="chip" id="sound" aria-pressed="false" title="Ambient surf, off by default">
+        <svg viewBox="0 0 20 12" width="20" height="12" aria-hidden="true"><path d="M1 6c2-4 3-4 5 0s3 4 5 0 3-4 5 0 2 3 3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line class="soundoff" x1="2" y1="11" x2="18" y2="1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span id="soundLabel">Sound off</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="sky-copy" id="skyCopy">
+    <p class="eyebrow" id="eyebrow">A focus timer you can feel</p>
+    <h1 id="headline">Let the tide<br />keep time.</h1>
+  </div>
+
+  <div class="clockwrap" id="clockwrap">
+    <div class="clock" id="clock" role="timer" aria-label="Time remaining"></div>
+    <div class="clock reflection" id="clockRef" aria-hidden="true"></div>
+  </div>
+
+  <button class="waterline" id="waterline" aria-label="Water line. Drag up or down to set the length of your tide" role="slider" aria-valuemin="10" aria-valuemax="120" aria-valuenow="25" aria-valuetext="25 minutes">
+    <span class="wl-grip"><svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M5 1L1 5.5M5 1l4 4.5M5 15l-4-4.5M5 15l4-4.5" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg></span>
+    <span class="wl-read" id="wlRead">25 min</span>
+  </button>
+
+  <div class="dock" id="dock">
+    <div class="dock-idle" id="dockIdle">
+      <div class="modes" role="radiogroup" aria-label="Choose a depth">
+        <button class="mode" role="radio" aria-checked="true" data-min="25"><b>25</b><span>Shallows</span></button>
+        <button class="mode" role="radio" aria-checked="false" data-min="50"><b>50</b><span>Open water</span></button>
+        <button class="mode" role="radio" aria-checked="false" data-min="90"><b>90</b><span>Deep</span></button>
+      </div>
+      <button class="begin" id="begin"><span>Begin</span><kbd>Space</kbd></button>
+      <p class="hint" id="hint">or drag the water line</p>
+    </div>
+    <div class="dock-run" id="dockRun" hidden>
+      <button class="ghost" id="pause">Pause</button>
+      <button class="ghost quiet" id="end">End early</button>
+    </div>
+  </div>
+
+  <div class="marks" id="marks" aria-label="Your recent tides"></div>
+  <a class="cue" href="#idea" aria-label="Scroll to the story"><span>The idea</span><i></i></a>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <div class="card" id="card" role="dialog" aria-labelledby="cardTitle" aria-modal="false" hidden>
+    <p class="card-eyebrow" id="cardDate"></p>
+    <h2 id="cardTitle">High tide.</h2>
+    <p class="card-lede" id="cardLede"></p>
+    <dl class="card-stats">
+      <div><dt>This tide</dt><dd id="cStat1"></dd></div>
+      <div><dt>Today</dt><dd id="cStat2"></dd></div>
+      <div><dt>All tides</dt><dd id="cStat3"></dd></div>
+    </dl>
+    <div class="card-marks" id="cardMarks" aria-hidden="true"></div>
+    <div class="card-actions">
+      <button class="begin" id="again"><span>Another tide</span></button>
+      <button class="ghost" id="closeCard">Back to the water</button>
+    </div>
+  </div>
+</section>
+
+<main class="story">
+  <section class="idea" id="idea">
+    <p class="kicker">01 / The idea</p>
+    <p class="manifesto" id="manifesto">A clock makes you look. A tide makes you feel. Watch the water climb, the light turn gold, the stars come out, and know how long you have been here without checking once.</p>
+  </section>
+
+  <section class="sky-read">
+    <div class="sr-copy">
+      <p class="kicker">02 / Time, read off the sky</p>
+      <h2 class="h2">Fifty minutes,<br />without a number.</h2>
+      <p class="body">Numbers pull you out of the work to do a sum. Light does not. Your body already knows what late afternoon means, so Tidewell borrows it. Start at noon. Hit your stride in the gold. Finish under stars.</p>
+      <p class="body dim">The digits are still there for when you want them. They just stop being the point.</p>
+    </div>
+    <div class="strip-wrap">
+      <div class="strip" id="strip" role="img" aria-label="A fifty minute session as a gradient from noon through golden hour to night"></div>
+      <ol class="strip-marks" id="stripMarks"></ol>
+    </div>
+  </section>
+
+  <section class="depths" id="depths">
+    <p class="kicker">03 / Three depths</p>
+    <h2 class="h2 wide">Choose how far<br />you want to go.</h2>
+    <ul class="rows">
+      <li class="row" data-min="25">
+        <span class="row-n">25</span>
+        <div class="row-main"><h3>Shallows</h3><p>One short push. The water comes up to your ankles. Right for emails, errands and getting started on the thing you keep dodging.</p></div>
+        <svg class="gauge" viewBox="0 0 120 60" aria-hidden="true"><path class="g-fill" d="M0 44c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0V60H0z"/><path class="g-line" d="M0 44c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0"/></svg>
+        <button class="row-go" data-min="25">Set sail</button>
+      </li>
+      <li class="row" data-min="50">
+        <span class="row-n">50</span>
+        <div class="row-main"><h3>Open water</h3><p>Most of an hour. Golden light arrives right around the time you find your stride, and dusk about when you start to flag.</p></div>
+        <svg class="gauge" viewBox="0 0 120 60" aria-hidden="true"><path class="g-fill" d="M0 28c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0V60H0z"/><path class="g-line" d="M0 28c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0"/></svg>
+        <button class="row-go" data-min="50">Set sail</button>
+      </li>
+      <li class="row" data-min="90">
+        <span class="row-n">90</span>
+        <div class="row-main"><h3>Deep</h3><p>A long dive. You will see the stars. For writing, hard debugging, and anything that needs you to stay under.</p></div>
+        <svg class="gauge" viewBox="0 0 120 60" aria-hidden="true"><path class="g-fill" d="M0 12c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0V60H0z"/><path class="g-line" d="M0 12c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0"/></svg>
+        <button class="row-go" data-min="90">Set sail</button>
+      </li>
+    </ul>
+  </section>
+
+  <section class="voices">
+    <p class="kicker">04 / Overheard on the shore</p>
+    <figure class="q q1"><blockquote>I stopped checking the clock in the second week. I check the sky now, which is a better habit.</blockquote><figcaption>Ines Marlow<span>Illustrator</span></figcaption></figure>
+    <figure class="q q2"><blockquote>The finish wave is the only notification I have ever looked forward to.</blockquote><figcaption>Tomas Reyes<span>Staff engineer</span></figcaption></figure>
+    <figure class="q q3"><blockquote>The first timer that does not feel like a timer.</blockquote><figcaption>Hanne Okafor<span>Editor</span></figcaption></figure>
+  </section>
+
+  <section class="built">
+    <p class="kicker">05 / Under the surface</p>
+    <div class="built-grid">
+      <h2 class="h2">One shader.<br />No 3D library.</h2>
+      <ul class="facts">
+        <li><b>Water</b><span>Six summed swells with sharpened crests, analytic normals and a fresnel reflection of the live sky. No mesh, one full-screen triangle.</span></li>
+        <li><b>Light</b><span>Six colour keyframes blended by session progress drive the sky, the sun, the moon, the stars and the colour of the water itself.</span></li>
+        <li><b>Sound</b><span>Surf synthesised in the browser from filtered noise on slow swells. Nothing is downloaded, and it is off until you ask.</span></li>
+        <li><b>Quality</b><span>Render scale and wave detail step down if frames run long and back up when there is room. Right now: <em id="liveFps">measuring</em>.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="price">
+    <p class="kicker">06 / Pricing</p>
+    <p class="price-line">Free for the shallows.<br /><em>Four dollars a month</em> for open water and the deep.</p>
+    <form class="wait" id="wait" novalidate>
+      <label class="sr" for="email">Email</label>
+      <input id="email" type="email" placeholder="you@shore.com" autocomplete="email" />
+      <button class="begin" type="submit"><span>Join the waitlist</span></button>
+      <p class="wait-note" id="waitNote" role="status">A concept project. Nothing is for sale and nothing is sent.</p>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-row">
+    <p>Built by Moaz.</p>
+    <nav aria-label="Footer"><a href="#app">Back to the water</a><a href="#depths">Depths</a></nav>
+  </div>
+  <p class="foot-note">Quotes and pricing are fictional. Type set in Gambetta and General Sans from Fontshare.</p>
+  <div class="foot-word" aria-hidden="true">Tidewell</div>
+</footer>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

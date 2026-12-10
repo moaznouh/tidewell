@@ -1,0 +1,5 @@
+node_modules
+dist
+recording/*.webm
+recording/raw
+.DS_Store
