@@ -95,13 +95,15 @@ const bucketOf = (p: number) => (p < 0.22 ? 0 : p < 0.5 ? 1 : p < 0.7 ? 2 : p < 
 const modeBtns = [...document.querySelectorAll<HTMLButtonElement>('.mode')];
 const wl = $('waterline'), wlRead = $('wlRead');
 function setDuration(m: number) {
+  const prev = durMin;
   durMin = clamp(Math.round(m / 5) * 5, 10, 120);
+  if (dragging && durMin !== prev) surf.tick(durMin);
   modeBtns.forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.min) === durMin)));
   wlRead.textContent = `${durMin} min`;
   wl.setAttribute('aria-valuenow', String(durMin)); wl.setAttribute('aria-valuetext', `${durMin} minutes`);
   if (phase === 'idle') setClock(total());
 }
-modeBtns.forEach((b) => b.addEventListener('click', () => setDuration(Number(b.dataset.min))));
+modeBtns.forEach((b) => b.addEventListener('click', () => { setDuration(Number(b.dataset.min)); surf.select(durMin); }));
 
 // drag the water line
 let grab = 0;
@@ -144,19 +146,19 @@ function begin() {
   swapCopy(`${modeName(durMin)} · ${durMin} min`, STATUS[0], true);
   bucket = 0;
   live.textContent = `Tide started, ${durMin} minutes.`;
-  surf.setLevel(1);
+  surf.setLevel(1); surf.bell();
 }
 function togglePause() {
   if (phase === 'running') {
     phase = 'paused'; pauseBtn.textContent = 'Resume';
     gsap.to(sceneCalm, { v: 0, duration: reduced ? 0.1 : 1.8, ease: 'power2.out' });
     swapCopy(`${modeName(durMin)} · paused`, 'Still water.', true);
-    surf.setLevel(0.25); live.textContent = 'Paused.';
+    surf.setLevel(0.25); surf.hush(); live.textContent = 'Paused.';
   } else if (phase === 'paused') {
     phase = 'running'; pauseBtn.textContent = 'Pause'; lastT = performance.now();
     gsap.to(sceneCalm, { v: 1, duration: reduced ? 0.1 : 2.2, ease: 'power2.inOut' });
     swapCopy(`${modeName(durMin)} · ${durMin} min`, STATUS[bucketOf(elapsed / total())], true);
-    surf.setLevel(1); live.textContent = 'Resumed.';
+    surf.setLevel(1); surf.unhush(); live.textContent = 'Resumed.';
   }
   sync();
 }
@@ -195,6 +197,7 @@ function finish() {
 }
 
 function showCard(m: Mark) {
+  surf.chime();
   phase = 'done'; sync();
   const all = loadMarks(); const st = stats(all);
   $('cardDate').textContent = new Date(m.at).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -238,6 +241,7 @@ addEventListener('keydown', (e) => {
 });
 
 // toggles
+document.addEventListener('visibilitychange', () => surf.hidden(document.hidden));
 const demoBtn = $('demo'), soundBtn = $('sound');
 demoBtn.addEventListener('click', () => { demo = !demo; demoBtn.setAttribute('aria-pressed', String(demo)); });
 soundBtn.addEventListener('click', async () => {
